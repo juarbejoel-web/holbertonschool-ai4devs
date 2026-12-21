@@ -1,0 +1,24 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 4px;font-size:15px}.hdr b{font-size:17px}.hdr .x{color:#6B7785}
+.amount{text-align:center;padding:10px 0 12px}.amount .cur{font-size:22px;color:#8A94A1;vertical-align:top}.amount .num{font-size:52px;font-weight:800;letter-spacing:-1px}.amount .cursor{display:inline-block;width:2px;height:44px;background:#0F9D8A;margin-left:3px;vertical-align:middle}
+.lbl{font-size:12px;font-weight:600;color:#6B7785;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ch{text-align:center;font-size:11px;color:#4A5563;padding:8px 2px;border-radius:12px;border:1.5px solid transparent}
+.ch .cat{margin:0 auto 4px}.ch.sel{border-color:#0F9D8A;background:#E8F7F4;color:#0B7A6B;font-weight:600}
+.field{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #F0F2F4;font-size:14px}.field:last-child{border:none}.field span{color:#6B7785}.field b{font-weight:600}
+.tog{width:42px;height:24px;border-radius:12px;background:#D5DAE0;position:relative}.tog:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px}.keys div{background:#fff;border-radius:10px;text-align:center;font-size:20px;font-weight:600;padding:9px 0;box-shadow:0 1px 2px rgba(20,30,50,.06)}
+.save{position:absolute;bottom:22px;left:16px;right:16px;height:52px;border-radius:14px;background:#0F9D8A;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(15,157,138,.35)}
+</style></head><body><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="hdr"><span class="x">✕ Cancel</span><b>Add Expense</b><span style="width:60px"></span></div>
+<div class="amount"><span class="cur">$</span><span class="num">24.50</span><span class="cursor"></span></div>
+<div class="card" style="padding:12px 14px"><div class="lbl">Category</div><div class="grid">
+<div class="ch sel"><div class="cat food">🍽</div>Food</div><div class="ch"><div class="cat trans">🚗</div>Transport</div><div class="ch"><div class="cat home">🏠</div>Home</div><div class="ch"><div class="cat fun">🎬</div>Fun</div>
+<div class="ch"><div class="cat health">💊</div>Health</div><div class="ch"><div class="cat shop">🛍</div>Shopping</div><div class="ch"><div class="cat" style="background:#E8F7F4">💼</div>Work</div><div class="ch"><div class="cat" style="background:#EEF0F3">＋</div>More</div></div></div>
+<div class="card" style="padding:4px 16px">
+<div class="field"><span>Date</span><b>Today, Dec 20 ›</b></div>
+<div class="field"><span>Paid with</span><b>Debit card ›</b></div>
+<div class="field"><span>Note</span><b style="color:#8A94A1;font-weight:400">Lunch with team</b></div>
+<div class="field"><span>Business expense</span><div class="tog"></div></div></div>
+<div class="keys"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>.</div><div>0</div><div>⌫</div></div>
+<div class="save">Save expense</div></body></html>
