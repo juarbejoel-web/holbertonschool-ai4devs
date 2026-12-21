@@ -156,7 +156,7 @@ class TestErrorCases:
 ```
 Run with: `python3 -m pytest -q test_binsearch.py`
 
-**Verification**: `14 passed in 0.04s`. As a check, the same file was run against the **original buggy** `bug1.py`, and `test_finds_last_element`, `test_single_element_found` and others failed. The suite catches the off-by-one bug.
+**Verification**: `14 passed in 0.04s`. As a check, the same file was run against the **original buggy** `bug1.py`, and **3 of 14 failed** (`test_finds_last_element`, `test_single_element_found`, `test_large_input`). The suite catches the off-by-one bug.
 **Feedback**: Strong and runnable on the first try. The duplicate test is smart: it checks *a* valid index instead of assuming which one, which avoids a brittle test. One weakness: it didn't test unsorted input, which is the function's real precondition. The template should ask the AI to "test or document preconditions".
 
 ---
