@@ -21,9 +21,7 @@ async function cartTotal(items) {
 // Fix B: sequential for...of loop (await actually pauses the loop).
 async function cartTotalSequential(items) {
   let total = 0;
-  for (const item of items) {
-    total += await fetchPrice(item);
-  }
+  for (const item of items) total += await fetchPrice(item);
   return total;
 }
 
@@ -31,10 +29,9 @@ async function cartTotalSequential(items) {
   for (const fn of [cartTotal, cartTotalSequential]) {
     const start = Date.now();
     const total = await fn(["apple", "bread", "milk"]);
-    const ms = Date.now() - start;
     assert.strictEqual(total, 7.5);
     assert.strictEqual(await fn([]), 0);
     await assert.rejects(fn(["apple", "caviar"]), /Unknown item/);
-    console.log(`${fn.name}: Total: $${total.toFixed(2)} (${ms} ms) OK`);
+    console.log(`${fn.name}: $${total.toFixed(2)} (${Date.now() - start} ms) OK`);
   }
 })();

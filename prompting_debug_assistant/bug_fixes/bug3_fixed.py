@@ -29,13 +29,9 @@ def most_common(text):
 if __name__ == "__main__":
     sample = "The cat sat. The cat ran! A dog sat."
     expected = {"the": 2, "cat": 2, "sat": 2, "ran": 1, "a": 1, "dog": 1}
-    for fn in (word_frequencies, word_frequencies_counter):
-        got = fn(sample)
-        assert got == expected, got
-        print(f"{fn.__name__}: {got} OK")
+    assert word_frequencies(sample) == expected
+    assert word_frequencies_counter(sample) == expected
     assert most_common(sample) == "the"
     assert most_common("") is None
     assert word_frequencies("Hi ! hi") == {"hi": 2}
-    print("most_common(sample) ->", most_common(sample), "OK")
-    print("most_common('') ->", most_common(""), "OK")
-    print("word_frequencies('Hi ! hi') ->", word_frequencies("Hi ! hi"), "OK")
+    print("All bug3 tests passed")
