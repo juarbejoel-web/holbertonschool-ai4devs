@@ -1,0 +1,106 @@
+erDiagram
+  HOTEL ||--o{ USER : employs
+  FLEET ||--o{ USER : employs
+  FLEET ||--o{ VEHICLE : owns
+  HOTEL ||--o{ BOOKING : requests
+  USER ||--o{ BOOKING : "creates (concierge)"
+  USER |o--o{ BOOKING : "drives (chauffeur)"
+  VEHICLE |o--o{ BOOKING : "assigned to"
+  BOOKING ||--o{ DISPATCH_OFFER : "offered as"
+  USER ||--o{ DISPATCH_OFFER : receives
+  BOOKING ||--o{ TRIP_LOCATION : tracks
+  BOOKING ||--o| PAYMENT : "paid by"
+  INVOICE |o--o{ PAYMENT : groups
+  HOTEL ||--o{ INVOICE : receives
+  BOOKING ||--o| RATING : "rated by"
+
+  HOTEL {
+    uuid id PK
+    string name
+    string billing_email
+    boolean is_active
+  }
+  FLEET {
+    uuid id PK
+    string name
+    string tourism_operator_license
+  }
+  USER {
+    uuid id PK
+    string role "concierge | chauffeur | dispatcher | finance | admin"
+    string full_name
+    string email UK
+    string phone
+    string password_hash
+    uuid hotel_id FK "nullable"
+    uuid fleet_id FK "nullable"
+    string tourism_license_no "chauffeurs only"
+    string preferred_language "en | es"
+  }
+  VEHICLE {
+    uuid id PK
+    uuid fleet_id FK
+    string vehicle_class "sedan | suv | van"
+    string model
+    string plate UK
+    int seats
+  }
+  BOOKING {
+    uuid id PK
+    uuid hotel_id FK
+    uuid concierge_id FK
+    uuid chauffeur_id FK "nullable"
+    uuid vehicle_id FK "nullable"
+    string guest_name
+    string guest_phone
+    string guest_language
+    string pickup_address
+    string dropoff_address
+    timestamp pickup_at
+    string flight_number "nullable"
+    int price_cents
+    string billing "hotel_account | guest_card"
+    string status
+    string tracking_token UK
+  }
+  DISPATCH_OFFER {
+    uuid id PK
+    uuid booking_id FK
+    uuid chauffeur_id FK
+    timestamp offered_at
+    timestamp expires_at
+    string response "pending | accepted | declined | expired"
+  }
+  TRIP_LOCATION {
+    bigint id PK
+    uuid booking_id FK
+    float lat
+    float lng
+    timestamp recorded_at
+  }
+  PAYMENT {
+    uuid id PK
+    uuid booking_id FK, UK
+    uuid invoice_id FK "nullable"
+    int amount_cents
+    string method "card | hotel_invoice"
+    string provider_ref "no card data stored"
+    int chauffeur_payout_cents
+    string status
+    string idempotency_key UK
+  }
+  INVOICE {
+    uuid id PK
+    uuid hotel_id FK
+    date period_start
+    date period_end
+    int total_cents
+    string status "draft | sent | paid"
+  }
+  RATING {
+    uuid id PK
+    uuid booking_id FK, UK
+    int stars "1 to 5"
+    string comment
+    timestamp created_at
+  }
