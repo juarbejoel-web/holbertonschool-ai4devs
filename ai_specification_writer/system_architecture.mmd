@@ -1,0 +1,39 @@
+graph TD
+  subgraph Clients
+    WEB["Concierge / Dispatcher / Finance Web App"]
+    MOB["Chauffeur Mobile App"]
+    GUEST["Guest Tracking and Rating Page - token link"]
+  end
+
+  WEB -->|HTTPS + JWT| GW["API Gateway - routing, JWT check, rate limit"]
+  MOB -->|HTTPS + JWT| GW
+  GUEST -->|HTTPS + token| GW
+
+  GW --> AUTH["Auth Service"]
+  GW --> BOOK["Booking and Pricing Service"]
+  GW --> DISP["Dispatch Service"]
+  GW --> TRACK["Tracking Service"]
+  GW --> PAY["Payment Service"]
+  GW --> RATE["Rating Service"]
+
+  BOOK -->|BookingCreated| BUS{{"Event Bus"}}
+  DISP -->|ChauffeurAssigned / NoChauffeurFound| BUS
+  TRACK -->|TripStarted / TripCompleted| BUS
+  BUS -->|BookingCreated| DISP
+  BUS -->|TripCompleted| PAY
+  BUS -->|TripCompleted| RATE
+  BUS -->|all booking and trip events| NOTIF["Notification Service"]
+
+  AUTH --> PG[("PostgreSQL - User, Booking, Payment, Rating")]
+  BOOK --> PG
+  DISP --> PG
+  PAY --> PG
+  RATE --> PG
+  TRACK --> REDIS[("Redis - live locations, dispatch timers")]
+  DISP --> REDIS
+
+  BOOK --> FLIGHT["Flight Status API"]
+  BOOK --> MAPS["Maps and Geocoding API"]
+  TRACK --> MAPS
+  PAY --> PSP["Payment Provider - tokenized cards"]
+  NOTIF --> SMS["SMS / Email Provider"]
