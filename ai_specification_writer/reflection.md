@@ -1,34 +1,33 @@
 # Reflection on AI-Assisted Specification Writing
 
 ## Introduction
-I used AI to help write the full specification for ConciergeRide, a platform where hotel concierges book vetted chauffeurs for their guests. The output was a product idea, 12 user stories, a technical spec with data models and 10 API endpoints, and an architecture diagram. I then reviewed every document against the others and recorded 13 refinements in `refined_spec.md`. I chose this domain because I work in luxury transportation, so I could judge the spec against real work.
+I used AI prompts to write the specification for ConciergeRide, a platform where hotel concierges book vetted chauffeurs for guests. It covers a product idea, 12 user stories, a tech spec with 10 API endpoints, and an architecture diagram. I then cross-checked every document and recorded 13 refinements in `refined_spec.md`. I work in luxury transportation, so I could judge the spec against real work.
 
 ## AI Strengths
-AI was best at **producing structure quickly**. In minutes it gave consistent story formats ("As a ... I want ... so that ..."), acceptance criteria with real numbers, and data-model tables with types and constraints. It covered parts of a system that beginners usually forget: refresh tokens, rate limits, a full booking status lifecycle, and error codes like `410 OFFER_EXPIRED`.
-
-It was also good at **following the template**. Every story got a priority and three criteria. Every endpoint got a method, a path and parameters. That consistency saves hours and makes gaps easier to spot.
+AI was best at **producing structure quickly**: consistent stories ("As a ... I want ... so that ..."), acceptance criteria with numbers, and data-model tables with types. It covered things beginners forget, such as refresh tokens, rate limits, a booking status lifecycle, and error codes like `410 OFFER_EXPIRED`. It also followed templates reliably. Every story had a priority and three criteria, and every endpoint had a method, path and parameters.
 
 ## AI Weaknesses
-The AI's main weakness was that **each document was consistent with itself but not with the others**. The two clearest examples:
-- User Story 4 gave chauffeurs 3 minutes to accept, while Story 3 required a chauffeur within 5 minutes. After one decline, the second chauffeur had only 2 minutes.
-- User Story 5 said tracking updates every 30 seconds, while the app concept promised updates in under 5 seconds. Both sounded precise, so neither looked wrong alone.
+Each document was **consistent with itself but not with the others**. Story 4 gave chauffeurs 3 minutes to accept, while Story 3 required one within 5 minutes, so after one decline the next chauffeur had only 2. Story 5 said tracking updates every 30 seconds; the app concept promised under 5 seconds. The AI also wrote criteria that **sound testable but aren't**, like "submitted in under 60 seconds", which measures a person's typing speed. It also mixed "driver" and "chauffeur" for one role.
 
-The AI also wrote **criteria that sound testable but aren't**. "The booking is submitted in under 60 seconds" measures how fast a person types, not anything a developer can build or test. And it **mixed terms**, using "driver" and "chauffeur" for the same role, which would have led to two different field names in the code.
+## Prompt Design: Easy vs Hard Prompt Types
+**Easy prompt types** had a fixed format and clear inputs. "Generate 12 user stories with role, goal, benefit, 3 acceptance criteria and a priority" worked on the first try. So did "List the data models with field, type and constraints." The format did most of the work.
+
+**Hard prompt types** needed judgment across documents. Each draft passed its own format, but review and prioritization depend on the other files. "Prioritize these stories" ranked bilingual messages lowest, even though the product idea called bilingual support a key differentiator, because the prompt only included the stories. Prompts that compare or prioritize need every related document pasted in.
+
+## Key Prompt Elements: Role, Tone, Placeholders
+- **Role**: The tech spec prompt used a senior backend engineer role. The output included error codes, a status lifecycle and idempotency-ready payments, not just paths like the task's `POST /login` example. The role set the depth.
+- **Tone**: Neutral instructions produced confident drafts that never flagged their own conflicts. Next time, I'll test a skeptical reviewer tone ("assume every number is wrong until checked") against a neutral one on the same documents.
+- **Placeholders**: These had the most visible effect. Filling the constraints with "card data is never stored; Puerto Rico tourism licensing applies" put payment tokenization and a `tourism_license_no` field directly into the spec. Where placeholders were vague, the output was generic.
 
 ## Human Role
-Human review mattered most in three places:
-1. **Cross-checking documents.** The conflicts only showed up when I read the stories, the concept and the API side by side. The AI wrote each document without checking it against the others.
-2. **Domain knowledge.** From real chauffeur work I know that flights land late. So "on time compared to the scheduled time" would unfairly punish chauffeurs whenever a flight was delayed, and the definition had to use the adjusted pickup time. I also know a guest tracking link must never show the chauffeur's personal phone number. The AI didn't raise either issue.
-3. **Risk judgment.** The draft payment endpoint had no idempotency key, so a network retry could charge a guest twice. Finding it took a human asking "what's the worst that can happen?"
+Human review mattered in three places. **Cross-checking**: the conflicts only appeared side by side. **Domain knowledge**: flights land late, so on-time scoring had to use the adjusted pickup time, and a guest's tracking link must never show the chauffeur's phone number. The AI raised neither issue. **Risk judgment**: the payment endpoint had no idempotency key, so a retry could charge a guest twice.
 
 ## Surprising Successes and Failures
-The biggest **success** surprised me: once I asked for it, the AI separated *quote* from *booking* (`POST /quotes`, then `POST /bookings` with a `quote_id`). That makes "the price never changes" enforceable.
+The best success: asked "how can the price never change?", the AI split `POST /quotes` from `POST /bookings`, which made the fixed price enforceable. The biggest failure was the priority contradiction above. The AI knew the feature mattered and still ranked it last.
 
-The surprising **failure** was priority. The product idea listed bilingual support as a key differentiator, but the stories made bilingual messages the lowest priority.
-
-## Lessons Learned
-- **AI writes the first 80% fast; the last 20% is the actual spec.** Plan review time from the start.
-- **Review across documents, not within them.** Put every number (timeouts, rates, limits) in one table and check for conflicts.
-- **Rewrite every criterion as a pass/fail test.** If a developer can't write a test for it, it isn't finished.
-- **Ask the AI for failure cases directly**: "What happens on retry? On a late flight? With no account?" It answers well when asked, but rarely brings these up unasked.
-- **Domain expertise can't be replaced.** The most important refinements came from knowing how the job actually works, not from better prompting.
+## Lessons Learned and Future Improvements
+- AI drafts the first 80% fast; the last 20% is the real spec.
+- Review across documents. Keep every number (timeouts, rates) in one table.
+- Rewrite each criterion as a pass/fail test.
+- Ask about failure cases directly: retries, late flights, guests with no account.
+- Next time, build a reusable "spec reviewer" prompt template with a QA role, a skeptical tone, and placeholders for all related documents.
