@@ -1,0 +1,52 @@
+graph TD
+  subgraph Clients
+    A["Concierge / Dispatcher Web App"]
+    B["Chauffeur Mobile App"]
+    C["Guest SMS Tracking Page"]
+  end
+
+  A --> LB["Load Balancer"]
+  B --> LB
+  C --> LB
+  LB --> M["ConciergeRide Backend Monolith"]
+
+  subgraph M_internal ["Monolith - single deployable application"]
+    AUTH["Authentication and Roles Module"]
+    BOOK["Booking and Pricing Module"]
+    DISP["Dispatch Module"]
+    TRACK["Trip Tracking Module"]
+    PAY["Payments and Invoicing Module"]
+    NOTIF["Notification Module"]
+    RATE["Ratings and Reliability Module"]
+    ADMIN["Admin and Reporting Module"]
+  end
+
+  M --> AUTH
+  M --> BOOK
+  M --> DISP
+  M --> TRACK
+  M --> PAY
+  M --> NOTIF
+  M --> RATE
+  M --> ADMIN
+
+  BOOK --> DISP
+  DISP --> NOTIF
+  TRACK --> NOTIF
+  PAY --> NOTIF
+
+  AUTH --> DB[("PostgreSQL - single shared database")]
+  BOOK --> DB
+  DISP --> DB
+  TRACK --> DB
+  PAY --> DB
+  RATE --> DB
+  ADMIN --> DB
+
+  TRACK --> CACHE[("Redis - live locations and sessions")]
+  AUTH --> CACHE
+
+  PAY --> STRIPE["Payment Provider API"]
+  NOTIF --> SMS["SMS and Email Provider API"]
+  BOOK --> FLIGHT["Flight Status API"]
+  TRACK --> MAPS["Maps and Geocoding API"]

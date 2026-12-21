@@ -1,0 +1,51 @@
+graph TD
+  subgraph Clients
+    WEB["Concierge / Dispatcher Web App"]
+    MOB["Chauffeur Mobile App"]
+    GUEST["Guest SMS Tracking Page"]
+  end
+
+  WEB --> GW["API Gateway - routing, rate limiting, token check"]
+  MOB --> GW
+  GUEST --> GW
+
+  GW --> AUTH["Auth Service"]
+  GW --> BOOK["Booking Service"]
+  GW --> PRICE["Pricing Service"]
+  GW --> DISP["Dispatch Service"]
+  GW --> TRACK["Tracking Service"]
+  GW --> PAY["Payment Service"]
+  GW --> RATE["Rating Service"]
+  GW --> ADMIN["Fleet and Admin Service"]
+
+  BOOK -- "REST: get quote" --> PRICE
+  DISP -- "REST: driver availability" --> ADMIN
+
+  BUS{{"Event Bus - Kafka or RabbitMQ"}}
+
+  BOOK -- "BookingCreated / BookingCancelled" --> BUS
+  DISP -- "DriverAssigned / NoDriverFound" --> BUS
+  TRACK -- "TripStarted / TripCompleted / DriverDelayed" --> BUS
+  PAY -- "PaymentCaptured / PayoutSent" --> BUS
+  RATE -- "LowRatingReceived" --> BUS
+
+  BUS -- "BookingCreated" --> DISP
+  BUS -- "TripCompleted" --> PAY
+  BUS -- "TripCompleted" --> RATE
+  BUS -- "all trip events" --> NOTIF["Notification Service"]
+  BUS -- "all events" --> ANALYTICS["Analytics Service"]
+
+  AUTH --> AUTHDB[("Auth DB")]
+  BOOK --> BOOKDB[("Booking DB")]
+  PRICE --> PRICEDB[("Pricing Rules DB")]
+  DISP --> DISPDB[("Dispatch DB")]
+  TRACK --> TRACKDB[("Redis + Time-series DB")]
+  PAY --> PAYDB[("Payments DB")]
+  RATE --> RATEDB[("Ratings DB")]
+  ADMIN --> ADMINDB[("Fleet DB")]
+  ANALYTICS --> WAREHOUSE[("Data Warehouse")]
+
+  PAY --> STRIPE["Payment Provider API"]
+  NOTIF --> SMS["SMS and Email Provider API"]
+  BOOK --> FLIGHT["Flight Status API"]
+  TRACK --> MAPS["Maps and Geocoding API"]
