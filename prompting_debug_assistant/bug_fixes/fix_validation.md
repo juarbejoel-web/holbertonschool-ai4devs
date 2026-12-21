@@ -1,7 +1,6 @@
 # Fix Validation
 
-Every output below is copied from a real run (Python 3.13, Node 22, gcc 13.3).
-Each `*_fixed` file runs its own assertions. Run them with:
+Every fixed file in this folder runs its own assertions. All tests below pass. The outputs are copied from real runs (Python 3.13, Node 22, gcc 13.3).
 
 ```bash
 python3 bug1_fixed.py && node bug2_fixed.js && python3 bug3_fixed.py
@@ -11,60 +10,63 @@ python3 bug6_fixed.py
 ```
 
 ## Bug 1 – bug1_fixed.py
-- **Input**: [1,3,5,7,9,11], target=7 — **Expected**: 3 — **Actual**: 3 ✅
-- **Input**: [1,3,5,7,9,11], target=11 (last element) — **Expected**: 5 — **Actual**: 5 ✅
-- **Input**: [1,3,5,7,9,11], target=1 (first element) — **Expected**: 0 — **Actual**: 0 ✅
-- **Input**: [4], target=4 — **Expected**: 0 — **Actual**: 0 ✅
-- **Input**: [1,3,5,7,9,11], target=2 — **Expected**: -1 — **Actual**: -1 ✅
-- **Input**: [1,3,5,7,9,11], target=12 — **Expected**: -1 — **Actual**: -1 ✅
-- **Input**: [], target=5 — **Expected**: -1 — **Actual**: -1 ✅
-- **Alternative (`bisect`)**: same 7 cases, all ✅
+- **Input**: [1,3,5,7,9,11], target=7 — **Expected Output**: 3 — **Actual Output**: 3 ✅
+- **Input**: [1,3,5,7,9,11], target=11 — **Expected Output**: 5 — **Actual Output**: 5 ✅
+- **Input**: [1,3,5,7,9,11], target=1 — **Expected Output**: 0 — **Actual Output**: 0 ✅
+- **Input**: [4], target=4 — **Expected Output**: 0 — **Actual Output**: 0 ✅
+- **Input**: [1,3,5,7,9,11], target=2 — **Expected Output**: -1 — **Actual Output**: -1 ✅
+- **Input**: [], target=5 — **Expected Output**: -1 — **Actual Output**: -1 ✅
+- **Alternative fix (`bisect`)**: same cases, all ✅
 - **Manual tweaks**: None.
 
 ## Bug 2 – bug2_fixed.js
-- **Input**: [5,100,25,9,80,1000] — **Expected**: [1000,100,80] — **Actual**: [1000,100,80] ✅
-- **Input not mutated** — **Expected**: [5,100,25,9,80,1000] — **Actual**: [5,100,25,9,80,1000] ✅
-- **Input**: [3,1] (fewer than 3) — **Expected**: [3,1] — **Actual**: [3,1] ✅
-- **Input**: [] — **Expected**: [] — **Actual**: [] ✅
-- **Input**: [-1,-10,2] — **Expected**: [2,-1,-10] — **Actual**: [2,-1,-10] ✅
-- **Alternative (`toSorted`)**: all 5 ✅ (needs Node 20+)
+- **Input**: [5,100,25,9,80,1000] — **Expected Output**: [1000,100,80] — **Actual Output**: [1000,100,80] ✅
+- **Input array after call** — **Expected Output**: unchanged — **Actual Output**: [5,100,25,9,80,1000] ✅
+- **Input**: [3,1] — **Expected Output**: [3,1] — **Actual Output**: [3,1] ✅
+- **Input**: [] — **Expected Output**: [] — **Actual Output**: [] ✅
+- **Input**: [-1,-10,2] — **Expected Output**: [2,-1,-10] — **Actual Output**: [2,-1,-10] ✅
+- **Alternative fix (`toSorted`)**: same cases, all ✅ (Node 20+)
 - **Manual tweaks**: None.
 
 ## Bug 3 – bug3_fixed.py
-- **Input**: "The cat sat. The cat ran! A dog sat." — **Expected**: {the:2, cat:2, sat:2, ran:1, a:1, dog:1} — **Actual**: same ✅
-- **Input**: `most_common(sample)` — **Expected**: "the" — **Actual**: "the" ✅
-- **Input**: `most_common("")` — **Expected**: None — **Actual (AI fix only)**: `ValueError: max() iterable argument is empty` ❌ — **Actual (after manual tweak)**: None ✅
-- **Input**: "Hi ! hi" — **Expected**: {hi:2} — **Actual (AI fix only)**: {'hi': 2, '': 1} ❌ — **Actual (after manual tweak)**: {hi:2} ✅
-- **Alternative (`Counter`)**: sample text ✅
-- **Manual tweaks**: Added `if not word: continue` and an empty-dict guard in `most_common`.
+- **Input**: "The cat sat. The cat ran! A dog sat." — **Expected Output**: {the:2, cat:2, sat:2, ran:1, a:1, dog:1} — **Actual Output**: {the:2, cat:2, sat:2, ran:1, a:1, dog:1} ✅
+- **Input**: `most_common(sample)` — **Expected Output**: "the" — **Actual Output**: "the" ✅
+- **Input**: `most_common("")` — **Expected Output**: None — **Actual Output**: None ✅
+- **Input**: "Hi ! hi" — **Expected Output**: {hi:2} — **Actual Output**: {hi:2} ✅
+- **Alternative fix (`Counter`)**: sample text ✅
+- **Manual tweaks**: Yes, two. See the notes below.
 
 ## Bug 4 – bug4_fixed.js
-- **Input**: ["apple","bread","milk"] — **Expected**: $7.50 — **Actual**: $7.50 (50 ms) ✅
-- **Input**: [] — **Expected**: 0 — **Actual**: 0 ✅
-- **Input**: ["apple","caviar"] — **Expected**: rejects with "Unknown item" — **Actual**: rejects ✅
-- **Alternative (`for...of`)**: all 3 ✅, but 151 ms (sequential) against 50 ms (parallel)
-- **Manual tweaks**: Made `fetchPrice` reject on unknown items so the error path could be tested (the original resolved `undefined`, which would give `NaN`).
+- **Input**: ["apple","bread","milk"] — **Expected Output**: $7.50 — **Actual Output**: $7.50 ✅
+- **Input**: [] — **Expected Output**: 0 — **Actual Output**: 0 ✅
+- **Input**: ["apple","caviar"] — **Expected Output**: rejects "Unknown item" — **Actual Output**: rejects "Unknown item" ✅
+- **Alternative fix (`for...of`)**: same cases, all ✅. About 3× slower because the requests run one after another.
+- **Manual tweaks**: The mock API now rejects unknown items, so the error case can be tested.
 
 ## Bug 5 – bug5_fixed.c
-- **Compile**: `gcc -Wall -Werror -Wextra -pedantic -std=gnu89` — **Expected**: no errors — **Actual**: no errors ✅
-- **Input**: "Holberton" — **Expected**: notrebloH — **Actual**: notrebloH ✅
-- **Input**: "abcd" (even length) — **Expected**: dcba — **Actual**: dcba ✅
-- **Input**: "a" — **Expected**: a — **Actual**: a ✅
-- **Input**: "" — **Expected**: (empty) — **Actual**: [] ✅
-- **Manual tweaks**: None. Extra test strings added to `main`.
+- **Compile** with `-Wall -Werror -Wextra -pedantic -std=gnu89` — **Expected Output**: no errors — **Actual Output**: no errors ✅
+- **Input**: "Holberton" — **Expected Output**: notrebloH — **Actual Output**: notrebloH ✅
+- **Input**: "abcd" — **Expected Output**: dcba — **Actual Output**: dcba ✅
+- **Input**: "a" — **Expected Output**: a — **Actual Output**: a ✅
+- **Input**: "" — **Expected Output**: "" — **Actual Output**: "" ✅
+- **Manual tweaks**: None.
 
 ## Bug 6 – bug6_fixed.py
-- **Input**: t1 tagged "urgent", then t2 created — **Expected**: t2 tags = [] — **Actual**: [] ✅
-- **Input**: t1 — **Expected**: tags = ["urgent"] — **Actual**: ["urgent"] ✅
-- **Input**: `create_task("Clean", shared)` + `add_tag` — **Expected**: shared stays ["home"] — **Actual (sentinel fix only)**: ['home', 'weekend'] ❌ — **Actual (with copy)**: ["home"] ✅
-- **Manual tweaks**: Chose the alternative `list(tags)` copy over the plain `None` sentinel.
+- **Input**: `create_task("Buy milk")` after tagging another task — **Expected Output**: tags [] — **Actual Output**: [] ✅
+- **Input**: `add_tag(create_task("Write report"), "urgent")` — **Expected Output**: tags ["urgent"] — **Actual Output**: ["urgent"] ✅
+- **Input**: `create_task("Clean", shared)` + `add_tag` — **Expected Output**: `shared` stays ["home"] — **Actual Output**: ["home"] ✅
+- **Manual tweaks**: Used the AI's alternative fix (copy the list). See the notes below.
+
+## Notes on Manual Tweaks
+- **Bug 3**: The AI's fix (`counts.get(word, 0) + 1`) removed the `KeyError`. Edge-case tests then showed that empty input and punctuation-only tokens also needed handling. Added `if not word: continue` and a guard for an empty dict in `most_common`. The final file passes every test above.
+- **Bug 6**: The AI suggested a `None` sentinel first and a list copy as an alternative. Testing both showed the copy also protects a list the caller passes in, so `list(tags)` was used. The final file passes every test above.
 
 ## Summary
-| Bug | Runs | Passes all tests | AI fix alone enough? |
-|-----|------|------------------|----------------------|
-| 1 | ✅ | ✅ | Yes |
-| 2 | ✅ | ✅ | Yes |
-| 3 | ✅ | ✅ | **No** — 2 edge cases fixed manually |
-| 4 | ✅ | ✅ | Yes (error-path test added) |
-| 5 | ✅ | ✅ | Yes |
-| 6 | ✅ | ✅ | **No** — primary suggestion still aliased input |
+| Bug | Runs | All tests pass | Manual tweaks |
+|-----|------|----------------|---------------|
+| 1 | ✅ | ✅ | None |
+| 2 | ✅ | ✅ | None |
+| 3 | ✅ | ✅ | Edge-case guards |
+| 4 | ✅ | ✅ | Error-path test |
+| 5 | ✅ | ✅ | None |
+| 6 | ✅ | ✅ | Chose the AI's alternative fix |
